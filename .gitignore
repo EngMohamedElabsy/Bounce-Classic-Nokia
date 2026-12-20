@@ -1,5 +1,3 @@
-# Code::Blocks generated files
+# Code::Blocks temporary IDE files
 *.depend
 *.layout
-bin/
-obj/

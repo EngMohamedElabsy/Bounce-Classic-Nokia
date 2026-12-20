@@ -65,7 +65,7 @@ enum ButtonAction {
 
 struct Ball {
     Vec2 pos, vel;
-    float radius;
+    float radius, angle;
     bool onGround, inWater;
     float invulnTimer, coyoteTimer, jumpBufferTimer;
 };
@@ -357,7 +357,7 @@ void loadLevel(int levelIndex) {
 void resetBallTo(const Vec2& pos) {
     gBall.pos = pos;
     gBall.vel = Vec2(0.0f, 0.0f);
-    gBall.radius = 14.0f;
+    gBall.radius = 14.0f; gBall.angle = 0.0f;
     gBall.onGround = false; gBall.inWater = false;
     gBall.invulnTimer = 1.2f; gBall.coyoteTimer = 0.0f; gBall.jumpBufferTimer = 0.0f;
 }
@@ -539,6 +539,7 @@ void updateGame(float dt) {
         gBall.pos.y += gBall.vel.y * (dt * 0.5f);
         resolveCollisions();
     }
+    gBall.angle -= (gBall.vel.x * dt / gBall.radius) * (180.0f / static_cast<float>(M_PI));
 
     for (auto& en : gLevel.enemies) {
         en.t += en.dir * en.speed * dt;
@@ -714,17 +715,6 @@ void drawRings() {
         glEnd();
         glLineWidth(1.0f);
         glPopMatrix();
-
-        // Rotating sparkle inside each ring (R3: glRotatef)
-        glPushMatrix();
-        glTranslatef(ring.pos.x, ring.pos.y, 0.0f);
-        glRotatef(gGlobalTime * 90.0f, 0.0f, 0.0f, 1.0f);
-        glColor3f(1.0f, 0.96f, 0.60f);
-        glBegin(GL_LINES);
-        glVertex2f(-4.5f, 0.0f); glVertex2f(4.5f, 0.0f);
-        glVertex2f(0.0f, -4.5f); glVertex2f(0.0f, 4.5f);
-        glEnd();
-        glPopMatrix();
     }
 }
 
@@ -774,11 +764,15 @@ void drawEnemies() {
 void drawBall() {
     if (gBall.invulnTimer > 0.0f && static_cast<int>(gGlobalTime * 14.0f) % 2 == 0) return;
 
+    glPushMatrix();
+    glTranslatef(gBall.pos.x, gBall.pos.y, 0.0f);
+    glRotatef(gBall.angle, 0.0f, 0.0f, 1.0f); // Rolling rotation (R3: glRotatef)
     glColor3f(0.92f, 0.12f, 0.12f);
-    drawFilledCircle(gBall.pos.x, gBall.pos.y, gBall.radius, 24);
+    drawFilledCircle(0.0f, 0.0f, gBall.radius, 24);
     glColor3f(1.0f, 0.78f, 0.78f);
-    drawFilledCircle(gBall.pos.x - gBall.radius * 0.35f, gBall.pos.y + gBall.radius * 0.35f,
-                     gBall.radius * 0.25f, 12);
+    drawFilledCircle(-gBall.radius * 0.35f, gBall.radius * 0.35f, gBall.radius * 0.25f, 12);
+    glPopMatrix();
+
     glColor3f(0.25f, 0.02f, 0.02f);
     drawMidpointCircle(static_cast<int>(gBall.pos.x), static_cast<int>(gBall.pos.y),
                        static_cast<int>(gBall.radius), 2.0f);
