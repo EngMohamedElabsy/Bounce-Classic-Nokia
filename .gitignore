@@ -1,5 +1,5 @@
-bin/
-obj/
-*.o
+# Code::Blocks generated files
 *.depend
 *.layout
+bin/
+obj/
